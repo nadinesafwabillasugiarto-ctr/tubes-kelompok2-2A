@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Deposit;
 use App\Models\Redemption;
 use App\Models\RewardItem;
 use App\Models\User;
@@ -13,7 +14,15 @@ class RedemptionController extends Controller
 {
     public function index()
     {
-        $users = User::orderBy('name')->get();
+        $depositUserIds = Deposit::query()
+            ->whereNotNull('user_id')
+            ->distinct()
+            ->pluck('user_id');
+
+        $users = User::whereIn('id', $depositUserIds)
+            ->orderBy('name')
+            ->get();
+
         $rewardItems = RewardItem::orderBy('name')->get();
         $redemptions = Redemption::with(['user', 'rewardItem'])->latest()->get();
 
