@@ -6,6 +6,8 @@ use App\Models\Redemption;
 use App\Models\RewardItem;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class RedemptionController extends Controller
 {
@@ -26,29 +28,60 @@ class RedemptionController extends Controller
             'quantity' => ['required', 'integer', 'min:1'],
         ]);
 
-        $item = RewardItem::findOrFail($validated['reward_item_id']);
-        $totalPoints = $item->points_required * $validated['quantity'];
+        DB::transaction(function () use ($validated) {
+            $user = User::lockForUpdate()->findOrFail($validated['user_id']);
+            $item = RewardItem::lockForUpdate()->findOrFail($validated['reward_item_id']);
+            $quantity = (int) $validated['quantity'];
+            $totalPoints = $item->points_required * $quantity;
 
-        Redemption::create([
-            'user_id' => $validated['user_id'],
-            'reward_item_id' => $item->id,
-            'quantity' => $validated['quantity'],
-            'total_points' => $totalPoints,
-            'status' => 'pending',
-        ]);
+            if ($item->stock < $quantity) {
+                throw ValidationException::withMessages([
+                    'quantity' => "Stok {$item->name} tidak mencukupi (tersisa {$item->stock} unit).",
+                ]);
+            }
+
+            if (($user->points_balance ?? 0) < $totalPoints) {
+                throw ValidationException::withMessages([
+                    'user_id' => "Saldo poin {$user->name} tidak mencukupi (dibutuhkan {$totalPoints} poin, saldo {$user->points_balance} poin).",
+                ]);
+            }
+
+            $item->decrement('stock', $quantity);
+            $user->decrement('points_balance', $totalPoints);
+
+            Redemption::create([
+                'user_id' => $user->id,
+                'reward_item_id' => $item->id,
+                'quantity' => $quantity,
+                'total_points' => $totalPoints,
+                'status' => 'completed',
+            ]);
+        });
 
         return redirect()
             ->route('redemptions.index')
-            ->with('success', 'Pengajuan penukaran poin berhasil dibuat.');
+            ->with('success', 'Penukaran poin berhasil diproses, saldo dan stok telah diperbarui.');
     }
 
     public function destroy(Redemption $redemption)
     {
-        $redemption->delete();
+        DB::transaction(function () use ($redemption) {
+            $redemption->loadMissing(['user', 'rewardItem']);
+
+            if ($redemption->rewardItem) {
+                $redemption->rewardItem->increment('stock', $redemption->quantity);
+            }
+
+            if ($redemption->user && $redemption->status !== 'cancelled') {
+                $redemption->user->increment('points_balance', $redemption->total_points);
+            }
+
+            $redemption->delete();
+        });
 
         return redirect()
             ->route('redemptions.index')
-            ->with('success', 'Data transaksi penukaran berhasil dihapus.');
+            ->with('success', 'Data transaksi penukaran dihapus dan saldo/stok dikembalikan.');
     }
 
     public function storeItem(Request $request)
