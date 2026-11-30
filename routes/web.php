@@ -16,3 +16,9 @@ Route::post('/deposits', [DepositController::class, 'store'])->name('deposits.st
 
 // Placeholder sementara menunggu PR modul penukaran poin (Titania)
 Route::get('/redemptions', fn () => view('dashboard'))->name('redemptions.index');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/redemptions', [RedemptionController::class, 'index'])->name('redemptions.index');
+    Route::post('/redemptions', [RedemptionController::class, 'store'])->name('redemptions.store');
+    Route::delete('/redemptions/{redemption}', [RedemptionController::class, 'destroy'])->name('redemptions.destroy');
+});
