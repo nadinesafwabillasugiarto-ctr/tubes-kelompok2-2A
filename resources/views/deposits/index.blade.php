@@ -13,11 +13,45 @@
         </a>
     </div>
 
-    @if (session('success'))
-        <div class="p-4 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm">
-            {{ session('success') }}
+    <form method="GET" action="{{ route('deposits.index') }}"
+          class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+        <div>
+            <label for="user_id" class="block text-xs font-medium text-slate-600 mb-1">Nasabah</label>
+            <select id="user_id" name="user_id"
+                    class="w-full rounded-lg border-slate-300 text-sm focus:border-emerald-600 focus:ring-emerald-600">
+                <option value="">-- Semua Nasabah --</option>
+                @foreach ($users ?? [] as $user)
+                    <option value="{{ $user->id }}" @selected((string) request('user_id') === (string) $user->id)>
+                        {{ $user->name }}
+                    </option>
+                @endforeach
+            </select>
         </div>
-    @endif
+
+        <div>
+            <label for="waste_category_id" class="block text-xs font-medium text-slate-600 mb-1">Kategori Sampah</label>
+            <select id="waste_category_id" name="waste_category_id"
+                    class="w-full rounded-lg border-slate-300 text-sm focus:border-emerald-600 focus:ring-emerald-600">
+                <option value="">-- Semua Kategori --</option>
+                @foreach ($wasteCategories ?? [] as $category)
+                    <option value="{{ $category->id }}" @selected((string) request('waste_category_id') === (string) $category->id)>
+                        {{ $category->name }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="flex items-center gap-2 md:col-span-2">
+            <button type="submit"
+                    class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-medium">
+                Terapkan Filter
+            </button>
+            <a href="{{ route('deposits.index') }}"
+               class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-medium">
+                Reset
+            </a>
+        </div>
+    </form>
 
     <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
         <table class="w-full text-left border-collapse">
