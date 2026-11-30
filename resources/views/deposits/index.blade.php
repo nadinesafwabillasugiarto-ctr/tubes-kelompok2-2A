@@ -13,12 +13,6 @@
         </a>
     </div>
 
-    @if (session('success'))
-        <div class="p-4 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm">
-            {{ session('success') }}
-        </div>
-    @endif
-
     <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
         <table class="w-full text-left border-collapse">
             <thead>
