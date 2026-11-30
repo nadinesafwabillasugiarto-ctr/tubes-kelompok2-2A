@@ -1,57 +1,77 @@
 @extends('layouts.app')
 
-@section('title', 'Catat Setoran Sampah - Bank Sampah Digital')
-
 @section('content')
-<div class="max-w-xl mx-auto bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
-    <h1 class="text-xl font-bold text-slate-800">Catat Setoran Sampah</h1>
-    <p class="text-sm text-slate-600 mt-1">Poin akan dihitung otomatis dari berat setoran dikali nilai poin per kg kategori.</p>
+<div class="max-w-2xl mx-auto py-8 px-4 space-y-6">
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-800">Catat Setoran Sampah</h1>
+            <p class="text-sm text-slate-500">Input setoran sampah nasabah untuk menghitung poin otomatis</p>
+        </div>
+        <a href="{{ route('deposits.index') }}" class="text-sm text-slate-600 hover:underline">
+            Kembali ke Daftar
+        </a>
+    </div>
 
-    <form action="{{ route('deposits.store') }}" method="POST" class="mt-5 space-y-4">
+    @if ($errors->any())
+        <div class="p-4 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
+            <ul class="list-disc list-inside space-y-1">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    <form action="{{ route('deposits.store') }}" method="POST"
+          class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
         @csrf
 
         <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">Nasabah</label>
-            <select name="user_id" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-emerald-600 focus:outline-none">
+            <label for="user_id" class="block text-sm font-medium text-slate-700 mb-1">Nasabah</label>
+            <select id="user_id" name="user_id" required
+                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
                 <option value="">-- Pilih Nasabah --</option>
                 @foreach ($users as $user)
                     <option value="{{ $user->id }}" @selected(old('user_id') == $user->id)>
-                        {{ $user->name }} (Saldo: {{ number_format($user->points_balance) }} poin)
+                        {{ $user->name }}
                     </option>
                 @endforeach
             </select>
         </div>
 
         <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">Kategori Sampah</label>
-            <select name="waste_category_id" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-emerald-600 focus:outline-none">
+            <label for="waste_category_id" class="block text-sm font-medium text-slate-700 mb-1">Kategori Sampah</label>
+            <select id="waste_category_id" name="waste_category_id" required
+                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
                 <option value="">-- Pilih Kategori Sampah --</option>
-                @foreach ($categories as $category)
+                @foreach ($wasteCategories as $category)
                     <option value="{{ $category->id }}" @selected(old('waste_category_id') == $category->id)>
-                        {{ $category->name }} ({{ number_format($category->points_per_kg) }} poin/kg)
+                        {{ $category->name }}
                     </option>
                 @endforeach
             </select>
         </div>
 
         <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">Berat Setoran (Kg)</label>
-            <input type="number" step="0.01" min="0.1" name="weight_kg" value="{{ old('weight_kg') }}" required
-                   placeholder="Contoh: 2.50"
-                   class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none">
+            <label for="weight_kg" class="block text-sm font-medium text-slate-700 mb-1">Berat (kg)</label>
+            <input type="number" step="0.01" min="0.01" id="weight_kg" name="weight_kg"
+                   value="{{ old('weight_kg') }}" required
+                   class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
         </div>
 
         <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">Catatan (Opsional)</label>
-            <textarea name="notes" rows="2" placeholder="Contoh: Sampah plastik sudah dicuci bersih"
-                      class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none">{{ old('notes') }}</textarea>
+            <label for="notes" class="block text-sm font-medium text-slate-700 mb-1">Catatan (Opsional)</label>
+            <textarea id="notes" name="notes" rows="3"
+                      class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">{{ old('notes') }}</textarea>
         </div>
 
-        <div class="flex items-center justify-end gap-2 pt-2">
+        <div class="pt-2 flex justify-end gap-3">
             <a href="{{ route('deposits.index') }}"
-               class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg">Batal</a>
+               class="px-4 py-2 rounded-lg border border-slate-300 text-sm text-slate-700">
+                Batal
+            </a>
             <button type="submit"
-                    class="bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-medium px-4 py-2 rounded-lg">
+                    class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-medium">
                 Simpan Setoran
             </button>
         </div>
