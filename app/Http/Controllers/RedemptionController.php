@@ -53,7 +53,7 @@ class RedemptionController extends Controller
                 'user_id' => $user->id,
                 'reward_item_id' => $item->id,
                 'quantity' => $quantity,
-                'total_points' => $totalPoints,
+                'total_points_used' => $totalPoints,
                 'status' => 'completed',
             ]);
         });
@@ -73,7 +73,7 @@ class RedemptionController extends Controller
             }
 
             if ($redemption->user && $redemption->status !== 'cancelled') {
-                $redemption->user->increment('points_balance', $redemption->total_points);
+                $redemption->user->increment('points_balance', $redemption->total_points_used);
             }
 
             $redemption->delete();
