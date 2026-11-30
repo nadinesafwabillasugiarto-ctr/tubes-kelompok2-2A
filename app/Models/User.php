@@ -38,8 +38,9 @@ class User extends Authenticatable
         return $this->hasMany(Deposit::class);
     }
 
-    public function redemptions(): HasMany
-    {
-        return $this->hasMany(Redemption::class);
-    }
+
+    public function redemptions(): \Illuminate\Database\Eloquent\Relations\HasMany
+{
+    return $this->hasMany(Redemption::class);
+}
 }
