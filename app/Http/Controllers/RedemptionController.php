@@ -8,20 +8,38 @@ use App\Models\RewardItem;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 
 class RedemptionController extends Controller
 {
+    private function resolvePointsColumn(User $user): string
+    {
+        if (array_key_exists('points_balance', $user->getAttributes())) {
+            return 'points_balance';
+        }
+
+        if (array_key_exists('points', $user->getAttributes())) {
+            return 'points';
+        }
+
+        return 'points_balance';
+    }
+
     public function index()
     {
-        $depositUserIds = Deposit::query()
-            ->whereNotNull('user_id')
-            ->distinct()
-            ->pluck('user_id');
+        if (Schema::hasTable('deposits')) {
+            $depositUserIds = Deposit::query()
+                ->whereNotNull('user_id')
+                ->distinct()
+                ->pluck('user_id');
 
-        $users = User::whereIn('id', $depositUserIds)
-            ->orderBy('name')
-            ->get();
+            $users = $depositUserIds->isNotEmpty()
+                ? User::whereIn('id', $depositUserIds)->orderBy('name')->get()
+                : User::orderBy('name')->get();
+        } else {
+            $users = User::orderBy('name')->get();
+        }
 
         $rewardItems = RewardItem::orderBy('name')->get();
         $redemptions = Redemption::with(['user', 'rewardItem'])->latest()->get();
@@ -42,6 +60,8 @@ class RedemptionController extends Controller
             $item = RewardItem::lockForUpdate()->findOrFail($validated['reward_item_id']);
             $quantity = (int) $validated['quantity'];
             $totalPoints = $item->points_required * $quantity;
+            $pointsColumn = $this->resolvePointsColumn($user);
+            $currentBalance = (int) ($user->{$pointsColumn} ?? 0);
 
             if ($item->stock < $quantity) {
                 throw ValidationException::withMessages([
@@ -49,14 +69,14 @@ class RedemptionController extends Controller
                 ]);
             }
 
-            if (($user->points_balance ?? 0) < $totalPoints) {
+            if ($currentBalance < $totalPoints) {
                 throw ValidationException::withMessages([
-                    'user_id' => "Saldo poin {$user->name} tidak mencukupi (dibutuhkan {$totalPoints} poin, saldo {$user->points_balance} poin).",
+                    'user_id' => "Saldo poin {$user->name} tidak mencukupi (dibutuhkan {$totalPoints} poin, saldo {$currentBalance} poin).",
                 ]);
             }
 
             $item->decrement('stock', $quantity);
-            $user->decrement('points_balance', $totalPoints);
+            $user->decrement($pointsColumn, $totalPoints);
 
             Redemption::create([
                 'user_id' => $user->id,
@@ -82,7 +102,8 @@ class RedemptionController extends Controller
             }
 
             if ($redemption->user && $redemption->status !== 'cancelled') {
-                $redemption->user->increment('points_balance', $redemption->total_points_used);
+                $pointsColumn = $this->resolvePointsColumn($redemption->user);
+                $redemption->user->increment($pointsColumn, $redemption->total_points_used);
             }
 
             $redemption->delete();
