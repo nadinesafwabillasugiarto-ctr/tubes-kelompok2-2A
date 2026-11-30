@@ -14,7 +14,7 @@ class Redemption extends Model
         'user_id',
         'reward_item_id',
         'quantity',
-        'total_points',
+        'total_points_used',
         'status',
     ];
 
