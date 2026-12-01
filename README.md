@@ -43,6 +43,38 @@ Aplikasi **Bank Sampah Digital** menjawab tantangan tersebut dengan menyelaraska
 
 ---
 
+---
+
+## Business Model Canvas (BMC)
+
+| Blok Komponen BMC | Implementasi pada Bank Sampah Digital (SDG 12) |
+| :--- | :--- |
+| **Customer Segments** | • **Nasabah / Warga / Mahasiswa:** Penyetor sampah anorganik terpilah yang menukarkan poin dengan kebutuhan pokok.<br>• **Pengelola / Admin Bank Sampah:** Petugas yang mencatat timbangan sampah, mengelola katalog sembako, dan memproses penukaran poin. |
+| **Value Propositions** | • **Konversi Poin Otomatis & Akurat:** Kalkulasi `weight_kg × points_per_kg` otomatis tanpa salah hitung manual.<br>• **Transparansi Saldo Real-Time:** Riwayat setoran (`deposits`) dan penukaran (`redemptions`) tercatat digital.<br>• **Dampak SDG 12 Terukur:** Mendukung pengurangan limbah daur ulang (Target 12.5) dan edukasi insentif berkelanjutan (Target 12.8). |
+| **Channels** | • Aplikasi web manajemen operasional berbasis **Laravel 13**.<br>• Titik penimbangan fisik bank sampah komunitas/kampus untuk penyerahan sampah dan pengambilan sembako. |
+| **Customer Relationships** | • Insentif langsung berupa poin yang dapat ditukar kebutuhan pokok (*sembako*).<br>• Visibilitas riwayat transaksi per nasabah dan ketersediaan stok barang. |
+| **Revenue Streams** | • Penjualan sampah anorganik terpilah (plastik PET, kardus, kaleng aluminium, kertas HVS, botol kaca) ke mitra pengepul/daur ulang.<br>• Dukungan kemitraan/CSR penyediaan barang sembako komunitas. |
+| **Key Resources** | • Aplikasi web **Laravel 13** & database **MySQL** (`users`, `waste_categories`, `deposits`, `reward_items`, `redemptions`).<br>• Data master tarif poin kategori sampah, katalog item sembako beserta stok, dan tim pengelola. |
+| **Key Activities** | • Pemilahan, penimbangan, dan pencatatan transaksi setoran sampah nasabah.<br>• Pembaruan tarif poin kategori sampah dan pengelolaan stok katalog sembako.<br>• Validasi dan pemrosesan transaksi penukaran poin. |
+| **Key Partnerships** | • Mitra pengepul besar dan industri pengolahan/daur ulang sampah anorganik.<br>• Pemasok/toko bahan sembako lokal serta pengurus komunitas/kampus. |
+| **Cost Structure** | • Pengadaan stok barang sembako untuk katalog penukaran poin.<br>• Biaya operasional penimbangan, penyimpanan sementara, dan pemeliharaan sistem/server. |
+
+---
+
+## Ringkasan Pengujian MVP (Black-Box Testing)
+
+| Kode Uji | Modul / Entitas | Skenario Pengujian | Hasil yang Diharapkan | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| **TC-01** | `waste_categories` | Menambah kategori sampah baru (`Plastik PET`, `1500` poin/kg) | Data tersimpan dan tampil di daftar kategori sampah. | **Pass** |
+| **TC-02** | `waste_categories` | Mengubah tarif poin kategori (`1500` -> `1800` poin/kg) | Tarif terbarui tanpa mengubah riwayat setoran lama. | **Pass** |
+| **TC-03** | `deposits` | Mencatat setoran sampah valid (`2.5` kg × `1800` poin/kg) | Sistem menghitung `4500` poin dan menambah `points_balance` nasabah menjadi `4500`. | **Pass** |
+| **TC-04** | `deposits` | Validasi input berat setoran tidak valid (`0` atau `-1` kg) | Sistem menolak penyimpanan dan menampilkan pesan validasi berat. | **Pass** |
+| **TC-05** | `reward_items` | Menambah item sembako baru (`Beras 2.5 kg`, `3000` poin, stok `10`) | Item tampil di katalog sembako dengan stok `10` unit. | **Pass** |
+| **TC-06** | `redemptions` | Penukaran poin saat saldo (`4500`) & stok (`10`) mencukupi | Penukaran berhasil; saldo nasabah menjadi `1500` dan stok berkurang menjadi `9`. | **Pass** |
+| **TC-07** | `redemptions` | Penolakan penukaran saat saldo poin nasabah kurang | Transaksi ditolak dengan pesan poin tidak cukup; saldo dan stok tetap. | **Pass** |
+| **TC-08** | `redemptions` | Penolakan penukaran saat stok barang katalog habis (`0`) | Transaksi ditolak dengan pesan stok habis; saldo poin nasabah tetap utuh. | **Pass** |
+
+---
 ## Arsitektur Database & ERD
 
 ![Diagram ERD Bank Sampah Digital](docs/erd-bank-sampah.png)
