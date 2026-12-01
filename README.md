@@ -45,7 +45,28 @@ Aplikasi **Bank Sampah Digital** menjawab tantangan tersebut dengan menyelaraska
 
 ## Arsitektur Database & ERD
 
-*(Bagian diagram ERD dan relasi tabel akan dilengkapi pada PR #8)*
+![Diagram ERD Bank Sampah Digital](docs/erd-bank-sampah.png)
+
+Aplikasi menggunakan database MySQL (`bank_sampah_sdg12`) dengan 5 entitas utama yang saling berelasi:
+
+| Tabel | Deskripsi | Kolom Kunci |
+| :--- | :--- | :--- |
+| `users` | Data pengguna sistem (admin/pengelola & nasabah) | `id`, `name`, `email`, `role`, `points_balance` |
+| `waste_categories` | Master jenis sampah dan tarif poin per kg | `id`, `name`, `description`, `points_per_kg` |
+| `deposits` | Transaksi penyetoran sampah oleh nasabah | `id`, `user_id`, `waste_category_id`, `weight_kg`, `points_earned`, `notes` |
+| `reward_items` | Katalog sembako/barang penukaran dan stok | `id`, `name`, `description`, `points_required`, `stock` |
+| `redemptions` | Transaksi penukaran poin nasabah dengan item | `id`, `user_id`, `reward_item_id`, `quantity`, `total_points`, `status` |
+
+### Ringkasan Relasi Antar-Entitas
+- **One-to-Many (`users` -> `deposits`):** Satu nasabah dapat melakukan banyak transaksi setoran sampah (`deposits.user_id`).
+- **One-to-Many (`waste_categories` -> `deposits`):** Satu kategori sampah dapat digunakan pada banyak transaksi setoran (`deposits.waste_category_id`).
+- **One-to-Many (`users` -> `redemptions`):** Satu nasabah dapat melakukan banyak transaksi penukaran poin (`redemptions.user_id`).
+- **One-to-Many (`reward_items` -> `redemptions`):** Satu item katalog sembako dapat dipilih pada banyak transaksi penukaran (`redemptions.reward_item_id`).
+
+### Profil Tim & Pemetaan Detail SDG 12
+- **Institusi:** Program Studi Sistem Informasi, Fakultas Teknik dan Ilmu Komputer, Universitas Nusantara PGRI Kediri (Kelas 2A — Kelompok 2).
+- **Pemetaan SDG 12.5:** Fitur `waste_categories` dan `deposits` mencatat secara kuantitatif total sampah anorganik terpilah (`kg`) yang berhasil dialihkan dari TPA untuk didaur ulang.
+- **Pemetaan SDG 12.8:** Fitur `reward_items` dan `redemptions` membangun mekanisme insentif berkelanjutan yang mengedukasi masyarakat mengenai nilai ekonomi dan lingkungan dari pemilahan sampah harian.
 
 ---
 
