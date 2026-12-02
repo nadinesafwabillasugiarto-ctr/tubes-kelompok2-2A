@@ -4,6 +4,7 @@ use App\Http\Controllers\DepositController;
 use App\Http\Controllers\RedemptionController;
 use App\Http\Controllers\WasteCategoryController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController;
 
 Route::get('/', function () {
     return view('dashboard');
@@ -21,3 +22,7 @@ Route::delete('/redemptions/{redemption}', [RedemptionController::class, 'destro
 
 Route::post('/reward-items', [RedemptionController::class, 'storeItem'])->name('reward-items.store');
 Route::delete('/reward-items/{rewardItem}', [RedemptionController::class, 'destroyItem'])->name('reward-items.destroy');
+
+Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
