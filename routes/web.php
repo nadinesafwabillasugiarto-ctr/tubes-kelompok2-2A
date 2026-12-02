@@ -1,12 +1,16 @@
 <?php
 
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DepositController;
 use App\Http\Controllers\RedemptionController;
 use App\Http\Controllers\WasteCategoryController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\AuthController;
 
 Route::get('/', function () {
+    if (! auth()->check()) {
+        return redirect()->route('login');
+    }
+
     return view('dashboard');
 })->name('dashboard');
 
