@@ -30,6 +30,24 @@
                    class="px-3 py-1.5 rounded {{ request()->routeIs('redemptions.*') ? 'bg-emerald-900 font-semibold' : 'hover:bg-emerald-600' }}">
                     Penukaran Poin
                 </a>
+
+                @auth
+                    <span class="px-2.5 py-1 text-emerald-100 text-xs">
+                        {{ auth()->user()->name }}
+                    </span>
+                    <form method="POST" action="{{ route('logout') }}" class="inline">
+                        @csrf
+                        <button type="submit"
+                                class="px-3 py-1.5 rounded bg-emerald-950/60 hover:bg-emerald-950 text-white transition">
+                            Keluar
+                        </button>
+                    </form>
+                @else
+                    <a href="{{ route('login') }}"
+                       class="px-3 py-1.5 rounded {{ request()->routeIs('login') ? 'bg-emerald-900 font-semibold' : 'bg-emerald-800 hover:bg-emerald-600' }}">
+                        Masuk
+                    </a>
+                @endauth
             </div>
         </div>
     </nav>
