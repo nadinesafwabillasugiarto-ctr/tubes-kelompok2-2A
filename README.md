@@ -36,12 +36,11 @@ Aplikasi **Bank Sampah Digital** menjawab tantangan tersebut dengan menyelaraska
 
 ## Fitur Utama Sistem (MVP)
 
-- **Dashboard Ringkasan:** Menampilkan statistik utama operasional Bank Sampah dan navigasi cepat antarmodul.
+- **Autentikasi Pengguna (`Login` & `Logout`):** Menggunakan tabel `users` dan `AuthController` (`GET /login`, `POST /login`, `POST /logout`). Akses ke halaman utama (`/`) ketika belum terautentikasi langsung diarahkan ke `/login`, dan setelah masuk status pengguna serta tombol **Keluar** tampil di navbar.
+- **Dashboard Ringkasan:** Menampilkan ringkasan alur sistem dan navigasi cepat antarmodul setelah pengguna masuk.
 - **Manajemen Kategori Sampah (`waste_categories`):** CRUD jenis sampah anorganik beserta nilai konversi poin per kilogram (`poin/kg`) dan data awal (*seeder*).
 - **Pencatatan Setoran Sampah (`deposits`):** Input transaksi setoran sampah nasabah, kalkulasi poin otomatis, pembaruan saldo poin nasabah, serta riwayat setoran.
-- **Katalog Sembako & Penukaran Poin (`reward_items` & `redemptions`):** Pengelolaan daftar item hadiah/sembako beserta stok, validasi kecukupan poin nasabah dan stok barang, serta pengurangan saldo dan stok otomatis saat penukaran dilakukan.
-
----
+- **Katalog Sembako & Penukaran Poin (`reward_items` & `redemptions`):** Pengelolaan daftar item hadiah/sembako beserta stok, validasi kecukupan poin nasabah dan stok barang, pencatatan transaksi menggunakan kolom `total_points`, serta pengurangan dan pengembalian saldo/stok otomatis.
 
 ---
 
@@ -65,16 +64,18 @@ Aplikasi **Bank Sampah Digital** menjawab tantangan tersebut dengan menyelaraska
 
 | Kode Uji | Modul / Entitas | Skenario Pengujian | Hasil yang Diharapkan | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **TC-01** | `waste_categories` | Menambah kategori sampah baru (`Plastik PET`, `1500` poin/kg) | Data tersimpan dan tampil di daftar kategori sampah. | **Pass** |
-| **TC-02** | `waste_categories` | Mengubah tarif poin kategori (`1500` -> `1800` poin/kg) | Tarif terbarui tanpa mengubah riwayat setoran lama. | **Pass** |
-| **TC-03** | `deposits` | Mencatat setoran sampah valid (`2.5` kg × `1800` poin/kg) | Sistem menghitung `4500` poin dan menambah `points_balance` nasabah menjadi `4500`. | **Pass** |
-| **TC-04** | `deposits` | Validasi input berat setoran tidak valid (`0` atau `-1` kg) | Sistem menolak penyimpanan dan menampilkan pesan validasi berat. | **Pass** |
-| **TC-05** | `reward_items` | Menambah item sembako baru (`Beras 2.5 kg`, `3000` poin, stok `10`) | Item tampil di katalog sembako dengan stok `10` unit. | **Pass** |
-| **TC-06** | `redemptions` | Penukaran poin saat saldo (`4500`) & stok (`10`) mencukupi | Penukaran berhasil; saldo nasabah menjadi `1500` dan stok berkurang menjadi `9`. | **Pass** |
-| **TC-07** | `redemptions` | Penolakan penukaran saat saldo poin nasabah kurang | Transaksi ditolak dengan pesan poin tidak cukup; saldo dan stok tetap. | **Pass** |
-| **TC-08** | `redemptions` | Penolakan penukaran saat stok barang katalog habis (`0`) | Transaksi ditolak dengan pesan stok habis; saldo poin nasabah tetap utuh. | **Pass** |
+| **TC-01** | `auth` | Mengakses `/` saat belum login lalu login dengan akun valid | Terarah ke `/login`, lalu masuk ke Dashboard dan nama user muncul di navbar. | **Pass** |
+| **TC-02** | `waste_categories` | Menambah kategori sampah baru (`Plastik PET`, `1500` poin/kg) | Data tersimpan dan tampil di daftar kategori sampah. | **Pass** |
+| **TC-03** | `waste_categories` | Mengubah tarif poin kategori (`1500` -> `1800` poin/kg) | Tarif terbarui tanpa mengubah riwayat setoran lama. | **Pass** |
+| **TC-04** | `deposits` | Mencatat setoran sampah valid (`2.5` kg × `1800` poin/kg) | Sistem menghitung `4500` poin dan menambah `points_balance` nasabah menjadi `4500`. | **Pass** |
+| **TC-05** | `deposits` | Validasi input berat setoran tidak valid (`0` atau `-1` kg) | Sistem menolak penyimpanan dan menampilkan pesan validasi berat. | **Pass** |
+| **TC-06** | `reward_items` | Menambah item sembako baru (`Beras 2.5 kg`, `3000` poin, stok `10`) | Item tampil di katalog sembako dengan stok `10` unit. | **Pass** |
+| **TC-07** | `redemptions` | Penukaran poin saat saldo (`4500`) & stok (`10`) mencukupi | Penukaran tersimpan dengan `total_points` sesuai; saldo nasabah menjadi `1500` dan stok berkurang menjadi `9`. | **Pass** |
+| **TC-08** | `redemptions` | Penolakan penukaran saat saldo poin nasabah kurang | Transaksi ditolak dengan pesan poin tidak cukup; saldo dan stok tetap. | **Pass** |
+| **TC-09** | `redemptions` | Penolakan penukaran saat stok barang katalog habis (`0`) | Transaksi ditolak dengan pesan stok habis; saldo poin nasabah tetap utuh. | **Pass** |
 
 ---
+
 ## Arsitektur Database & ERD
 
 ![Diagram ERD Bank Sampah Digital](docs/erd-bank-sampah.png)
@@ -83,7 +84,7 @@ Aplikasi menggunakan database MySQL (`bank_sampah_sdg12`) dengan 5 entitas utama
 
 | Tabel | Deskripsi | Kolom Kunci |
 | :--- | :--- | :--- |
-| `users` | Data pengguna sistem (admin/pengelola & nasabah) | `id`, `name`, `email`, `role`, `points_balance` |
+| `users` | Data pengguna sistem (admin/pengelola & nasabah) | `id`, `name`, `email`, `password`, `role`, `points_balance` |
 | `waste_categories` | Master jenis sampah dan tarif poin per kg | `id`, `name`, `description`, `points_per_kg` |
 | `deposits` | Transaksi penyetoran sampah oleh nasabah | `id`, `user_id`, `waste_category_id`, `weight_kg`, `points_earned`, `notes` |
 | `reward_items` | Katalog sembako/barang penukaran dan stok | `id`, `name`, `description`, `points_required`, `stock` |
@@ -109,8 +110,8 @@ Aplikasi menggunakan database MySQL (`bank_sampah_sdg12`) dengan 5 entitas utama
 | Anggota Tim | Peran & Fokus Modul | Cakupan Deliverable |
 | :--- | :--- | :--- |
 | **Nadine Safwabilla Al Khalifi Sugiarto (2513020002)** | Arsitektur Proyek, Modul `WasteCategory`, Integrasi Git & Dokumentasi | Pondasi Laravel & MySQL, layout utama, CRUD & seeder `waste_categories`, review & integrasi PR (`develop`), penyusunan `README.md`, BMC, skenario pengujian MVP, proposal, dan laporan teknis. |
-| **Inez Eriana (2513020008)** | Modul Setoran Sampah (`Deposits`) & Analitik Riwayat | Migration & model `Deposit`, CRUD setoran sampah, kalkulasi poin otomatis & pembaruan saldo nasabah, seeder & filter riwayat setoran. |
-| **Titania Tirta Cahya Putri (2513020080)** | Modul Katalog Hadiah & Penukaran Poin (`RewardItem` & `Redemption`) | Migration & model `RewardItem` & `Redemption`, CRUD katalog sembako, transaksi penukaran poin, diagram ERD, serta validasi kecukupan poin & stok otomatis. |
+| **Inez Eriana (2513020008)** | Modul Setoran Sampah (`Deposits`), Autentikasi (`Login`/`Logout`) & Analitik Riwayat | Migration & model `Deposit`, CRUD setoran sampah, kalkulasi poin otomatis & pembaruan saldo nasabah, fitur login/logout (`AuthController`), seeder & filter riwayat setoran. |
+| **Titania Tirta Cahya Putri (2513020080)** | Modul Katalog Hadiah & Penukaran Poin (`RewardItem` & `Redemption`) | Migration & model `RewardItem` & `Redemption`, CRUD katalog sembako, transaksi penukaran poin (`total_points`), diagram ERD, serta validasi kecukupan poin & stok otomatis. |
 
 ---
 
@@ -125,48 +126,42 @@ Aplikasi menggunakan database MySQL (`bank_sampah_sdg12`) dengan 5 entitas utama
 ### Langkah-Langkah Instalasi
 
 1. **Clone repositori dan masuk ke direktori proyek:**
-   ```bash
-   git clone [https://github.com/nadinesafwabillasugiarto-ctr/tubes-kelompok2-2A.git](https://github.com/nadinesafwabillasugiarto-ctr/tubes-kelompok2-2A.git)
-   cd tubes-kelompok2-2A
-   ```
+   `git clone https://github.com/nadinesafwabillasugiarto-ctr/tubes-kelompok2-2A.git`
+   `cd tubes-kelompok2-2A`
 
 2. **Pindah ke cabang `develop` (cabang integrasi aktif):**
-   ```bash
-   git checkout develop
-   ```
+   `git checkout develop`
 
 3. **Instal dependensi PHP melalui Composer:**
-   ```bash
-   composer install
-   ```
+   `composer install`
 
 4. **Salin file konfigurasi `.env` dan buat *application key*:**
-   ```bash
-   cp .env.example .env
-   php artisan key:generate
-   ```
+   `cp .env.example .env`
+   `php artisan key:generate`
 
 5. **Konfigurasi koneksi database MySQL pada file `.env`:**
    Buat database baru di phpMyAdmin/MySQL bernama `bank_sampah_sdg12`, lalu sesuaikan baris berikut di `.env`:
-   ```env
-   DB_CONNECTION=mysql
-   DB_HOST=127.0.0.1
-   DB_PORT=3306
-   DB_DATABASE=bank_sampah_sdg12
-   DB_USERNAME=root
-   DB_PASSWORD=
-   ```
+   `DB_CONNECTION=mysql`
+   `DB_HOST=127.0.0.1`
+   `DB_PORT=3306`
+   `DB_DATABASE=bank_sampah_sdg12`
+   `DB_USERNAME=root`
+   `DB_PASSWORD=`
 
 6. **Jalankan migrasi tabel dan seeder data awal:**
-   ```bash
-   php artisan migrate --seed
-   ```
+   `php artisan migrate --seed`
+   `php artisan optimize:clear`
 
 7. **Jalankan server pengembangan lokal:**
-   ```bash
-   php artisan serve
-   ```
-   Buka browser dan akses `http://127.0.0.1:8000`.
+   `php artisan serve`
+   Buka browser dan akses `http://127.0.0.1:8000` (akan mengarah ke `/login` jika belum terautentikasi).
+
+### Contoh Akun Seeder
+Password default untuk akun contoh seeder: `password`
+
+- **Inez Eriana**: `inez.eriana@example.com`
+- **Nadine Safwabilla**: `nadine.safwabilla@example.com`
+- **Titania Putri**: `titania.putri@example.com`
 
 ---
 
