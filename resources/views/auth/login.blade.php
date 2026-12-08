@@ -29,7 +29,6 @@
                 <input type="checkbox" name="remember" class="rounded border-slate-300 text-emerald-700 focus:ring-emerald-600">
                 Ingat saya
             </label>
-            <a href="{{ route('dashboard') }}" class="text-emerald-700 hover:underline">Kembali ke Dashboard</a>
         </div>
 
         <button type="submit"
